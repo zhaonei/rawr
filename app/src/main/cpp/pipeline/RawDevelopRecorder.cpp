@@ -655,9 +655,12 @@ RawDevelopRecordResult RawDevelopRecorder::record(const RawDevelopRecordInput& i
     // already frames tighter than the padding, so it wins.
     if (previewCrop.width == 0 && in.diagnosticMode == 0u && in.stillZoom > 1.001f) {
         // Still zoom: present the center crop the multiframe capture will keep.
+        // contextKeptArea() is empty when the lens has no padded edges (the common
+        // case); an empty kept area means the whole RAW.
         const auto* context = in.metadata.cameraContext.get();
-        const auto kept = context ? rawrcam::video::contextKeptArea(in.rawWidth, in.rawHeight, *context, in.videoHighFps)
-                                  : rawrcam::video::VideoKeptArea{};
+        auto kept = context ? rawrcam::video::contextKeptArea(in.rawWidth, in.rawHeight, *context, in.videoHighFps)
+                            : rawrcam::video::VideoKeptArea{};
+        if (!kept.valid()) kept = rawrcam::video::VideoKeptArea{0, 0, in.rawWidth, in.rawHeight};
         if (kept.valid() && kept.width > 8 && kept.height > 8) {
             const auto even = [](std::uint32_t v) { return v & ~1u; };
             const std::uint32_t w = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(kept.width / in.stillZoom))));

@@ -1113,7 +1113,7 @@ void MfsrCaptureJob::runStages(Published& published) {
                 renderedContext.ultraHdrEnabled = mergedJpeg.output.ultraHdr.enabled;
                 const auto& uh = mergedJpeg.output.ultraHdr;
                 renderedContext.gainmapParams = uh.toGainmapParams();
-                const auto& crop = job->referenceMetadata.cameraContext;
+                const auto& crop = outputMetadata.cameraContext;
                 // Fit the same pixels the JPEG writer will encode. Diagnostics sample the original wide map.
                 const bool cropEdges = crop && (crop->cropLeft || crop->cropRight || crop->cropTop || crop->cropBottom);
                 const uint64_t pixels = uint64_t(renderedContext.width) * renderedContext.height;
