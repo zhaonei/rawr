@@ -2,6 +2,9 @@
 
 #include "video/ContextKeptArea.h"
 
+#include <android/log.h>
+#include <atomic>
+
 #include <vulkan/vulkan.h>
 
 #include <algorithm>
@@ -664,6 +667,12 @@ RawDevelopRecordResult RawDevelopRecorder::record(const RawDevelopRecordInput& i
                                                            kept.y + (kept.height - h) / 2, w, h, false};
                 previewCrop = rawrcam::video::scaleVideoSourceRect(rect, in.rawWidth, in.rawHeight,
                                                                    in.previewWidth, in.previewHeight);
+                static std::atomic<std::uint32_t> loggedW{0};
+                if (previewCrop.width && loggedW.exchange(previewCrop.width) != previewCrop.width)
+                    __android_log_print(ANDROID_LOG_INFO, "RawrCamNative",
+                                        "PREVIEW_STILL_ZOOM crop=%u,%u %ux%u zoom=%.2f",
+                                        previewCrop.x, previewCrop.y, previewCrop.width, previewCrop.height,
+                                        in.stillZoom);
             }
         }
     }

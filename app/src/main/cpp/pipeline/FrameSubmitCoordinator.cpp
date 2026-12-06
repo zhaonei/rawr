@@ -786,6 +786,9 @@ FrameSubmitCoordinator::RecordedSubmit FrameSubmitCoordinator::recordSubmitComma
     recordInput.videoCropOutWidth = videoCropOutWidth_.load(std::memory_order_relaxed);
     recordInput.videoCropOutHeight = videoCropOutHeight_.load(std::memory_order_relaxed);
     recordInput.stillZoom = stillZoom_.load(std::memory_order_relaxed);
+    if (recordInput.stillZoom > 1.001f && recordInput.stillZoom != stillZoomLogged_.exchange(recordInput.stillZoom)) {
+        LOGI("PREVIEW_STILL_ZOOM applied zoom=%.2f", recordInput.stillZoom);
+    }
     recordInput.videoHighFps = videoHighFps_.load(std::memory_order_relaxed);
     recordInput.filmEnabled = filmSimEnabled_;
     recordInput.filmLook = filmLook_;

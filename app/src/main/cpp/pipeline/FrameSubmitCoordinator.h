@@ -326,6 +326,7 @@ class FrameSubmitCoordinator final {
     std::atomic<bool> filmSimEnabled_ = false;
     std::atomic<uint32_t> videoCropOutWidth_{0};
     std::atomic<float> stillZoom_{1.0f};
+    mutable std::atomic<float> stillZoomLogged_{1.0f};
     std::atomic<bool> videoHighFps_{false};
     std::atomic<uint32_t> videoCropOutHeight_{0};
     spektrafilm_native::FilmLook filmLook_{};

@@ -153,7 +153,10 @@ void MfsrCaptureJob::runStages(Published& published) {
     auto& work = work_;
     const std::uint64_t requestId = work->requestId;
     auto job = std::move(work->capture);
-    applyZoomCrop(job->referenceMetadata, ctx.rawWidth, ctx.rawHeight, work->tuning.zoom);
+    // Live bursts journal their metadata on the spool thread while this job runs;
+    // never mutate the capture's shared snapshot. Crop a private copy instead.
+    auto outputMetadata = job->referenceMetadata;
+    applyZoomCrop(outputMetadata, ctx.rawWidth, ctx.rawHeight, work->tuning.zoom);
     // Merging on the live frames while the journal is written: the capture (and its ring pins) must outlive the
     // journal writer, so wait for it on every exit path, before `job` goes.
     struct DurableGuard {
@@ -340,7 +343,7 @@ void MfsrCaptureJob::runStages(Published& published) {
         captured->packedRowStrideBytes = packed.rowStrideBytes;
         captured->sourceRowStrideBytes = static_cast<int32_t>(packed.rowStrideBytes);
         captured->sourcePixelStrideBytes = static_cast<int32_t>(sizeof(std::uint16_t));
-        captured->metadata = job->referenceMetadata;
+        captured->metadata = outputMetadata;
         captured->colorState = job->referenceColor;
         captured->raw16 = std::move(packed.pixels);
         // Padded raw edges (lens profile image.cropEdges) leave the base,
@@ -1241,7 +1244,7 @@ void MfsrCaptureJob::runStages(Published& published) {
                     // Padded raw edges: the merge and render ran on the whole
                     // frame; drop them from the JPEG like a single still does.
                     std::uint32_t cropL = 0, cropT = 0, cropR = 0, cropB = 0;
-                    if (const auto& cc = job->referenceMetadata.cameraContext) {
+                    if (const auto& cc = outputMetadata.cameraContext) {
                         cropL = cc->cropLeft;
                         cropT = cc->cropTop;
                         cropR = cc->cropRight;
