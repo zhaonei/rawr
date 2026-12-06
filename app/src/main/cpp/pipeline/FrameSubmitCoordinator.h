@@ -137,6 +137,8 @@ class FrameSubmitCoordinator final {
         videoCropOutWidth_.store(width, std::memory_order_relaxed);
         videoCropOutHeight_.store(height, std::memory_order_relaxed);
     }
+    // Still-photo center-crop factor for the preview (1 = off).
+    void setStillZoom(float zoom) noexcept { stillZoom_.store(zoom, std::memory_order_relaxed); }
     // Preview-only downsample divisor (2..4, default 2). Per-frame, no
     // restart or engine rebuild: the arena stays sized for 2.
     void setViewfinderDivisor(uint32_t value) noexcept { viewfinderDivisor_ = std::clamp(value, 1u, 4u); }
@@ -323,6 +325,7 @@ class FrameSubmitCoordinator final {
     // Written on the camera worker, read on the submit thread.
     std::atomic<bool> filmSimEnabled_ = false;
     std::atomic<uint32_t> videoCropOutWidth_{0};
+    std::atomic<float> stillZoom_{1.0f};
     std::atomic<bool> videoHighFps_{false};
     std::atomic<uint32_t> videoCropOutHeight_{0};
     spektrafilm_native::FilmLook filmLook_{};

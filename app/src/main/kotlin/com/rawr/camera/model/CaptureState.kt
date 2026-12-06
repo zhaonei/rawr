@@ -205,6 +205,8 @@ data class CaptureUiState(
     val experimentalMultiframeEnabled: Boolean = false,
     /** Active multiframe merge algorithm; names the shutter-row pill. */
     val multiframeAlgorithm: com.rawr.camera.settings.model.MultiframeMergeAlgorithm = com.rawr.camera.settings.model.MultiframeMergeAlgorithm.Rexture,
+    /** Multiframe crop zoom shown on the shutter row (1.0/1.2/1.5/2.0). */
+    val multiframeZoom: Float = 1f,
     /** Post-shutter hold: brackets armed / finished, from native. */
     val bracketHoldOpened: Long = 0L,
     val bracketHoldDone: Long = 0L,

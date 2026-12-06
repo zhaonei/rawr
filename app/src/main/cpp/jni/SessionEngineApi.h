@@ -22,6 +22,7 @@ void destroyEngine(EngineHandle handle) noexcept;
 bool setSurface(EngineHandle handle, JNIEnv* env, jobject surface, int rotation) noexcept;
 bool setVideoSurface(EngineHandle handle, JNIEnv* env, jobject surface, uint32_t width, uint32_t height,
                      uint32_t bitDepth) noexcept;
+void setStillZoom(EngineHandle handle, float zoom) noexcept;
 void setVideoPreviewCropOut(EngineHandle handle, uint32_t width, uint32_t height) noexcept;
 void requestVideoPrewarm(EngineHandle handle, uint32_t width, uint32_t height, uint32_t bitDepth) noexcept;
 void releaseVideoProcessing(EngineHandle handle) noexcept;

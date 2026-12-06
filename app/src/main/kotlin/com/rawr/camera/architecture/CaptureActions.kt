@@ -15,6 +15,7 @@ data class RestoreCapturePreferences(
     val filmSimEnabled: Boolean,
     val experimentalMultiframeEnabled: Boolean = false,
     val multiframeAlgorithm: com.rawr.camera.settings.model.MultiframeMergeAlgorithm = com.rawr.camera.settings.model.MultiframeMergeAlgorithm.Rexture,
+    val multiframeZoom: Float = 1f,
     val captureLayout: CaptureControlLayout = CaptureControlLayout.Compact,
     val captureMode: CaptureMode = CaptureMode.Photo,
     val videoResolution: com.rawr.camera.video.VideoResolutionMode =
@@ -67,6 +68,8 @@ data class TickSelfTimer(val remainingMs: Long, val runId: Long) : PresentationC
 data object ToggleFilmSim : PresentationCaptureAction
 
 data object ToggleMultiframe : PresentationCaptureAction
+
+data object CycleMultiframeZoom : PresentationCaptureAction
 
 data class ToggleOverlayArmed(val overlay: OverlayMode) : PresentationCaptureAction
 

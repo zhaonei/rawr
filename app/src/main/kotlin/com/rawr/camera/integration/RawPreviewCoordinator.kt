@@ -46,6 +46,9 @@ class RawPreviewCoordinator(application: Application) : AutoCloseable {
 
     fun clearVideoPreviewCrop() = postNative { native.setVideoPreviewCrop(nativeHandle, 0, 0) }
 
+    /** Still-photo preview zoom from the multiframe crop setting (1 = off). */
+    fun setStillZoom(zoom: Float) = postNative { native.setStillZoom(nativeHandle, zoom) }
+
     /**
      * Keeps the recording pipeline for this size (0x0 = Open Gate) built so
      * the next recording starts without it. Native rebuilds it in the

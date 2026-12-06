@@ -65,6 +65,7 @@ object CaptureTestTags {
     const val COMPACT_EV = "capture_compact_ev"
     const val COMPACT_FOCUS = "capture_compact_focus"
     const val COMPACT_MULTIFRAME = "capture_compact_multiframe"
+    const val COMPACT_MULTIFRAME_ZOOM = "capture_compact_multiframe_zoom"
     const val COMPACT_FILMSIM = "capture_compact_filmsim"
     const val FILM_STRIP = "capture_film_strip"
     const val FILM_STRIP_PROFILE = "capture_film_strip_profile"

@@ -69,6 +69,8 @@ internal fun SettingsValues.withCapturePreferenceChanges(
     filmSimEnabled = if (before.filmSimEnabled != after.filmSimEnabled) after.filmSimEnabled else filmSimEnabled,
     experimentalMultiframeEnabled = if (before.experimentalMultiframeEnabled != after.experimentalMultiframeEnabled)
         after.experimentalMultiframeEnabled else experimentalMultiframeEnabled,
+    multiframeTuning = if (before.multiframeZoom != after.multiframeZoom)
+        multiframeTuning.copy(zoom = after.multiframeZoom) else multiframeTuning,
     captureControlLayout = if (before.captureLayout != after.captureLayout) after.captureLayout else captureControlLayout,
     captureModeId = if (before.captureMode != after.captureMode) after.captureMode.persistedId() else captureModeId,
     videoResolutionId = if (before.videoResolution != after.videoResolution) after.videoResolution.persistedId() else videoResolutionId,
@@ -88,6 +90,7 @@ internal fun SettingsValues.capturePreferences() = com.rawr.camera.architecture.
     filmSimEnabled = filmSimEnabled,
     experimentalMultiframeEnabled = experimentalMultiframeEnabled,
     multiframeAlgorithm = multiframeTuning.mergeAlgorithm,
+    multiframeZoom = multiframeTuning.zoom,
     captureLayout = captureControlLayout,
     captureMode = captureModeForId(captureModeId),
     videoResolution = videoResolutionForId(videoResolutionId),

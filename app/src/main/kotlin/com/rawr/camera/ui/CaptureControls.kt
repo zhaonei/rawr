@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rawr.camera.architecture.CaptureDispatch
+import com.rawr.camera.architecture.CycleMultiframeZoom
 import com.rawr.camera.architecture.SelectLens
 import com.rawr.camera.architecture.SetCaptureMode
 import com.rawr.camera.architecture.ToggleFilmSim
@@ -218,8 +219,28 @@ private fun PhotoLookToggles(
         verticalAlignment = Alignment.CenterVertically
     ) {
         MultiframeAction(state, dispatch, onOpenMultiframeSettings, Modifier)
+        MultiframeZoomAction(state, dispatch, Modifier)
         FilmSimAction(state, dispatch, onOpenFilmSimSettings, Modifier)
     }
+}
+
+@Composable
+internal fun MultiframeZoomAction(
+    state: CaptureUiState,
+    dispatch: CaptureDispatch,
+    modifier: Modifier
+) {
+    if (!state.experimentalMultiframeEnabled) return
+    val zoom = state.multiframeZoom
+    CaptureActionKey(
+        icon = null,
+        label = if (zoom <= 1.001f) "1.0×" else "%.1f×".format(zoom),
+        active = zoom > 1.001f,
+        testTag = CaptureTestTags.COMPACT_MULTIFRAME_ZOOM,
+        contentDescription = "Multiframe crop zoom ${if (zoom <= 1.001f) "1.0" else "%.1f".format(zoom)} times. Tap to cycle.",
+        onClick = { dispatch(CycleMultiframeZoom) },
+        modifier = modifier
+    )
 }
 
 @Composable

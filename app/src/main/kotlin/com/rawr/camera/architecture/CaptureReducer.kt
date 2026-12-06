@@ -18,6 +18,7 @@ object CaptureReducer {
                 filmSimEnabled = action.filmSimEnabled,
                 experimentalMultiframeEnabled = action.experimentalMultiframeEnabled,
                 multiframeAlgorithm = action.multiframeAlgorithm,
+                multiframeZoom = action.multiframeZoom,
                 captureLayout = action.captureLayout,
                 captureMode = action.captureMode,
                 videoResolution = action.videoResolution,
@@ -153,6 +154,12 @@ object CaptureReducer {
 
         ToggleMultiframe -> {
             state.copy(experimentalMultiframeEnabled = !state.experimentalMultiframeEnabled)
+        }
+
+        CycleMultiframeZoom -> {
+            val levels = com.rawr.camera.settings.model.MultiframeTuning.ZOOM_LEVELS
+            val index = levels.indexOfFirst { it == state.multiframeZoom }
+            state.copy(multiframeZoom = levels[(index + 1).mod(levels.size)])
         }
 
         is ToggleOverlayArmed -> {

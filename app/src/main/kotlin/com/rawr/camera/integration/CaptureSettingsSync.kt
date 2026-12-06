@@ -89,6 +89,10 @@ internal class CaptureSettingsSync(
         syncSetting({ it.effectiveVideoBitDepth() }) { prewarmVideo() }
         syncSetting({ it.experimentalZeroCopyEnabled }) { previewCoordinator.setExperimentalZeroCopy(it) }
         syncSetting({ it.experimentalMultiframeEnabled }) { previewCoordinator.setExperimentalMultiframeEnabled(it) }
+        // Preview frames the same center crop the multiframe capture keeps.
+        syncSetting({ if (it.experimentalMultiframeEnabled && !it.isVideo) it.multiframeTuning.zoom else 1f }) {
+            previewCoordinator.setStillZoom(it)
+        }
         syncSetting({ it.persistentEngineEnabled }) { previewCoordinator.setPersistentEngineEnabled(it) }
         // Keyed on profile identity + LUT structure (tone normalized out):
         // native profile switches rebuild the tonemap engine, so tone-only

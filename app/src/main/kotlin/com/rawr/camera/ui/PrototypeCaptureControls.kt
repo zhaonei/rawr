@@ -317,6 +317,7 @@ internal fun PrototypeCaptureControls(
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(PlateRowGap)) {
                         if (photo) {
                             MultiframeAction(state, dispatch, onOpenMultiframeSettings, actionModifier)
+                            MultiframeZoomAction(state, dispatch, actionModifier)
                             FilmSimAction(state, dispatch, onOpenFilmSimSettings, actionModifier)
                         } else {
                             val color = if (videoLocked) mutedLabel else PrototypeTextColor

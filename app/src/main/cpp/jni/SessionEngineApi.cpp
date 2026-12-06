@@ -35,6 +35,9 @@ void requestVideoPrewarm(EngineHandle h, uint32_t width, uint32_t height, uint32
 void releaseVideoProcessing(EngineHandle h) noexcept {
     if (h) engine(h)->releaseVideoProcessing();
 }
+void setStillZoom(EngineHandle h, float zoom) noexcept {
+    if (h) engine(h)->setStillZoom(zoom);
+}
 void setVideoPreviewCropOut(EngineHandle h, uint32_t width, uint32_t height) noexcept {
     if (h) engine(h)->setVideoPreviewCropOut(width, height);
 }

@@ -61,6 +61,8 @@ class SessionEngine {
     // Shows exactly the record window in the viewfinder before recording
     // starts, so framing never jumps. No-op for Open Gate (already full).
     void setVideoPreviewCropOut(uint32_t width, uint32_t height);
+    // Still-photo preview zoom (multiframe crop); 1 = off.
+    void setStillZoom(float zoom);
     // Video mode above 30 fps: frame inside the high-fps sensor mode's image area (image.cropEdgesHighFps).
     void setVideoHighFps(bool high);
     // Keeps the recording processing for this size (0x0 = full RAW, Open

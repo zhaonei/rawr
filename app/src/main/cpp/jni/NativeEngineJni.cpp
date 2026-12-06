@@ -53,7 +53,8 @@ rawrcam::capture::multiframe::MultiframeTuning multiframeTuning(JNIEnv* env, jfl
     // algorithm, HDR+ strength, (optionally) HDR+ tile size and (optionally)
     // the bracket EV (headroom limit), long-frame count and (optionally) the
     // long-frame EV, then (optionally) the Rexture detail-restoration flag (index 29).
-    if (count != 22 && count != 23 && count != 25 && count != 26 && count != 28 && count != 29 && count != 30) return out;
+    if (count != 22 && count != 23 && count != 25 && count != 26 && count != 28 && count != 29 && count != 30 &&
+        count != 31) return out;
     std::array<jfloat, 22> v{};
     env->GetFloatArrayRegion(values, 0, 22, v.data());
     out.outputScale = v[0];
@@ -223,6 +224,10 @@ extern "C" JNIEXPORT void JNICALL Java_com_rawr_camera_integration_NativePreview
                                                                                                               jobject,
                                                                                                               jlong h) {
     rawrcam::session::releaseVideoProcessing(handle(h));
+}
+extern "C" JNIEXPORT void JNICALL Java_com_rawr_camera_integration_NativePreviewEngine_setStillZoom(
+    JNIEnv*, jobject, jlong h, jfloat zoom) {
+    rawrcam::session::setStillZoom(handle(h), zoom);
 }
 extern "C" JNIEXPORT void JNICALL Java_com_rawr_camera_integration_NativePreviewEngine_setVideoPreviewCrop(
     JNIEnv*, jobject, jlong h, jint width, jint height) {

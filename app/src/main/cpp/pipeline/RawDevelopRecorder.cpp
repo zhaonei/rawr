@@ -650,6 +650,23 @@ RawDevelopRecordResult RawDevelopRecorder::record(const RawDevelopRecordInput& i
     // scopes keep seeing the padding; this only keeps it off the screen. Stills
     // drop it for real (capture/single/StillEdgeCrop.h). An idle video crop
     // already frames tighter than the padding, so it wins.
+    if (previewCrop.width == 0 && in.diagnosticMode == 0u && in.stillZoom > 1.001f) {
+        // Still zoom: present the center crop the multiframe capture will keep.
+        const auto* context = in.metadata.cameraContext.get();
+        const auto kept = context ? rawrcam::video::contextKeptArea(in.rawWidth, in.rawHeight, *context, in.videoHighFps)
+                                  : rawrcam::video::VideoKeptArea{};
+        if (kept.valid() && kept.width > 8 && kept.height > 8) {
+            const auto even = [](std::uint32_t v) { return v & ~1u; };
+            const std::uint32_t w = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(kept.width / in.stillZoom))));
+            const std::uint32_t h = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(kept.height / in.stillZoom))));
+            if (w && h) {
+                const rawrcam::video::VideoSourceRect rect{kept.x + (kept.width - w) / 2,
+                                                           kept.y + (kept.height - h) / 2, w, h, false};
+                previewCrop = rawrcam::video::scaleVideoSourceRect(rect, in.rawWidth, in.rawHeight,
+                                                                   in.previewWidth, in.previewHeight);
+            }
+        }
+    }
     if (previewCrop.width == 0 && in.diagnosticMode == 0u && in.metadata.cameraContext) {
         const auto kept = rawrcam::video::contextKeptArea(in.rawWidth, in.rawHeight, *in.metadata.cameraContext,
                                                           in.videoHighFps);
