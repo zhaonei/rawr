@@ -94,11 +94,14 @@ std::uint64_t readMemAvailableBytes() {    std::ifstream in("/proc/meminfo");
 // drop these edges, so every kept pixel is a real sensor sample (no upscale).
 void applyZoomCrop(rawrcam::metadata::FrameMetadataSnapshot& meta, std::uint32_t rawWidth,
                    std::uint32_t rawHeight, float zoom) {
+    LOGI("MFZOOM enter zoom=%.2f raw=%ux%u", zoom, rawWidth, rawHeight);
     if (!(zoom > 1.001f) || rawWidth < 8 || rawHeight < 8) return;
     const auto& context = meta.cameraContext;
-    if (!context) return;
+    LOGI("MFZOOM context=%p", static_cast<const void*>(context.get()));
+    if (!context.get()) return;
     const std::uint32_t l = context->cropLeft, t = context->cropTop;
     const std::uint32_t r = context->cropRight, b = context->cropBottom;
+    LOGI("MFZOOM edges=%u,%u,%u,%u", l, t, r, b);
     if (l + r >= rawWidth || t + b >= rawHeight) return;
     const std::uint32_t keptW = rawWidth - l - r, keptH = rawHeight - t - b;
     const auto even = [](std::uint32_t v) { return v & ~1u; };
@@ -106,15 +109,17 @@ void applyZoomCrop(rawrcam::metadata::FrameMetadataSnapshot& meta, std::uint32_t
     const std::uint32_t targetH = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(keptH / zoom))));
     const std::uint32_t extraW = even(keptW - targetW), extraH = even(keptH - targetH);
     if (!extraW && !extraH) return;
+    LOGI("MFZOOM copying context");
     auto cropped = std::make_shared<rawrcam::metadata::CameraContextMetadata>(*context);
+    LOGI("MFZOOM copied");
     cropped->cropLeft = l + extraW / 2;
     cropped->cropRight = r + extraW / 2;
     cropped->cropTop = t + extraH / 2;
     cropped->cropBottom = b + extraH / 2;
     meta.cameraContext = std::move(cropped);
     LOGI("MULTIFRAME_ZOOM raw=%ux%u zoom=%.2f kept=%ux%u left=%u top=%u right=%u bottom=%u",
-         rawWidth, rawHeight, zoom, targetW, targetH, cropped->cropLeft, cropped->cropTop,
-         cropped->cropRight, cropped->cropBottom);
+         rawWidth, rawHeight, zoom, targetW, targetH, l + extraW / 2, t + extraH / 2,
+         r + extraW / 2, b + extraH / 2);
 }
 
 }  // namespace
@@ -153,9 +158,12 @@ void MfsrCaptureJob::runStages(Published& published) {
     auto& work = work_;
     const std::uint64_t requestId = work->requestId;
     auto job = std::move(work->capture);
+    if (!job) throw std::runtime_error("multiframe_capture_missing");
     // Live bursts journal their metadata on the spool thread while this job runs;
     // never mutate the capture's shared snapshot. Crop a private copy instead.
+    LOGI("MFZOOM snapshot before copy");
     auto outputMetadata = job->referenceMetadata;
+    LOGI("MFZOOM snapshot copied");
     applyZoomCrop(outputMetadata, ctx.rawWidth, ctx.rawHeight, work->tuning.zoom);
     // Merging on the live frames while the journal is written: the capture (and its ring pins) must outlive the
     // journal writer, so wait for it on every exit path, before `job` goes.
