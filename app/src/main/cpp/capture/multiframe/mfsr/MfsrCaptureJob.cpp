@@ -346,8 +346,13 @@ void MfsrCaptureJob::runStages(Published& published) {
         // Padded raw edges (lens profile image.cropEdges) leave the base,
         // merged and strip DNGs like a single still's. Only on the raw grid:
         // a super-resolved merge has no raw-edge coordinates.
-        if (captured->width == ctx.rawWidth && captured->height == ctx.rawHeight)
+        // A stitched strip buffer can carry a padded row stride; the crop helper
+        // repacks rows at width*2, so it must never see one.
+        if (captured->width == ctx.rawWidth && captured->height == ctx.rawHeight &&
+            captured->packedRowStrideBytes == captured->width * 2u)
             rawrcam::capture::keepCroppedEdges(*captured);
+        else if (captured->width == ctx.rawWidth && captured->height == ctx.rawHeight)
+            LOGI("MULTIFRAME_DNG_CROP_SKIP stride=%u width=%u", captured->packedRowStrideBytes, captured->width);
         return captured;
     };
     auto queueSubmit = [&](const VkSubmitInfo& info, VkFence fence) {

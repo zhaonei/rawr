@@ -317,6 +317,7 @@ void SessionEngine::setVideoPreviewCropOut(uint32_t width, uint32_t height) {
 void SessionEngine::setStillZoom(float zoom) {
     std::lock_guard<std::mutex> lock(mu_);
     const float bounded = std::clamp(zoom, 1.0f, 2.0f);
+    LOGI("STILL_ZOOM_PREVIEW zoom=%.2f", bounded);
     realtime_.coordinator().setStillZoom(bounded);
     swapchainRenderer_.resetLogging();
 }
