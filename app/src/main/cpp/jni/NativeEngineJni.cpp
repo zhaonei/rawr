@@ -116,6 +116,12 @@ rawrcam::capture::multiframe::MultiframeTuning multiframeTuning(JNIEnv* env, jfl
         if (!(detail == 0.0f || detail == 1.0f)) return {};
         out.rextureDetailRestore = detail > 0.5f ? 1u : 0u;
     }
+    if (count >= 31) {
+        jfloat zoom = 1.0f;
+        env->GetFloatArrayRegion(values, 30, 1, &zoom);
+        if (!inRange(zoom, 1.0f, 2.0f)) return {};
+        out.zoom = zoom;
+    }
     return out;
 }
 

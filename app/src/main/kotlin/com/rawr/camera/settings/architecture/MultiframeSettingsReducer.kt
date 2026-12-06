@@ -42,5 +42,9 @@ internal fun reduceMultiframeSettings(
         val values = state.values
         state.withValues(values.copy(multiframeTuning = values.multiframeTuning.copy(mergeAlgorithm = action.value)))
     }
+    is SetMultiframeZoom -> {
+        val values = state.values
+        state.withValues(values.copy(multiframeTuning = values.multiframeTuning.copy(zoom = action.value).sanitized()))
+    }
     else -> error("Unsupported multiframe settings action: $action")
 }

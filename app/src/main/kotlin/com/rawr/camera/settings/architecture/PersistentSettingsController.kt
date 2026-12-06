@@ -66,7 +66,7 @@ class PersistentSettingsController(
 
             is SetMultiframeChromaDenoise, is SetMultiframeRextureNativeRgb, is SetMultiframeRextureDetailRestore,
             is SetMultiframeRextureLongFrame, is SetMultiframeBaseFrameMode, is SetMultiframeNumericValue,
-            is SetMultiframeMergeAlgorithm -> reduceMultiframeSettings(state, action)
+            is SetMultiframeMergeAlgorithm, is SetMultiframeZoom -> reduceMultiframeSettings(state, action)
 
             is SetPhotoDenoiseEnabled, is SetPhotoDenoiseStrength, is SetPhotoDenoiseDetail,
             is SetPhotoDenoiseLuma, is SetPhotoDenoiseScales,

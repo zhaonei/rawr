@@ -81,13 +81,40 @@ void vkCheck(VkResult r, const char* what) {
 }
 
 // /proc MemAvailable; 0 when unreadable (callers log it, never gate on 0).
-std::uint64_t readMemAvailableBytes() {
-    std::ifstream in("/proc/meminfo");
+std::uint64_t readMemAvailableBytes() {    std::ifstream in("/proc/meminfo");
     std::string key, unit;
     std::uint64_t kb = 0;
     while (in >> key >> kb >> unit)
         if (key == "MemAvailable:") return kb * 1024u;
     return 0;
+}
+
+// Center-crop the merged output for the multiframe zoom setting. The merge still
+// runs on the full frames; DNG (keepCroppedEdges) and JPEG (keepRgba8Edges) later
+// drop these edges, so every kept pixel is a real sensor sample (no upscale).
+void applyZoomCrop(rawrcam::metadata::FrameMetadataSnapshot& meta, std::uint32_t rawWidth,
+                   std::uint32_t rawHeight, float zoom) {
+    if (!(zoom > 1.001f) || rawWidth < 8 || rawHeight < 8) return;
+    const auto& context = meta.cameraContext;
+    if (!context) return;
+    const std::uint32_t l = context->cropLeft, t = context->cropTop;
+    const std::uint32_t r = context->cropRight, b = context->cropBottom;
+    if (l + r >= rawWidth || t + b >= rawHeight) return;
+    const std::uint32_t keptW = rawWidth - l - r, keptH = rawHeight - t - b;
+    const auto even = [](std::uint32_t v) { return v & ~1u; };
+    const std::uint32_t targetW = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(keptW / zoom))));
+    const std::uint32_t targetH = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(keptH / zoom))));
+    const std::uint32_t extraW = even(keptW - targetW), extraH = even(keptH - targetH);
+    if (!extraW && !extraH) return;
+    auto cropped = std::make_shared<rawrcam::metadata::CameraContextMetadata>(*context);
+    cropped->cropLeft = l + extraW / 2;
+    cropped->cropRight = r + extraW / 2;
+    cropped->cropTop = t + extraH / 2;
+    cropped->cropBottom = b + extraH / 2;
+    meta.cameraContext = std::move(cropped);
+    LOGI("MULTIFRAME_ZOOM raw=%ux%u zoom=%.2f kept=%ux%u left=%u top=%u right=%u bottom=%u",
+         rawWidth, rawHeight, zoom, targetW, targetH, cropped->cropLeft, cropped->cropTop,
+         cropped->cropRight, cropped->cropBottom);
 }
 
 }  // namespace
@@ -126,6 +153,7 @@ void MfsrCaptureJob::runStages(Published& published) {
     auto& work = work_;
     const std::uint64_t requestId = work->requestId;
     auto job = std::move(work->capture);
+    applyZoomCrop(job->referenceMetadata, ctx.rawWidth, ctx.rawHeight, work->tuning.zoom);
     // Merging on the live frames while the journal is written: the capture (and its ring pins) must outlive the
     // journal writer, so wait for it on every exit path, before `job` goes.
     struct DurableGuard {

@@ -58,6 +58,9 @@ struct MultiframeTuning {
     // Appended (journal prefix-compatible): Rexturation, Rexture's detail fit (1 = on; off by default). Journals without it
     // read the default (off: older builds had no such pass).
     std::uint32_t rextureDetailRestore = 0;
+    // Appended: center-crop digital zoom for the merged output. 1 = off; 1.2/1.5/2 crop the
+    // merged CFA (DNG) and the rendered JPEG to that field of view. Real pixels, no upscale.
+    float zoom = 1.0f;
 };
 
 }  // namespace rawrcam::capture::multiframe

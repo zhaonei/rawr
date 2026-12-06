@@ -525,8 +525,16 @@ object MultiframeSpecs {
 
 data class MultiframeTuning(
     val mergeAlgorithm: MultiframeMergeAlgorithm = MultiframeMergeAlgorithm.Rexture,
-    val maxFrames: Int = 6
+    val maxFrames: Int = 6,
+    /** Center-crop digital zoom of the merged output: 1 / 1.2 / 1.5 / 2. Real pixels, no upscale. */
+    val zoom: Float = 1f
 ) {
+    fun zoomLabel(): String = when {
+        zoom >= 2f -> "2.0×"
+        zoom >= 1.5f -> "1.5×"
+        zoom >= 1.2f -> "1.2×"
+        else -> "1.0×"
+    }
     fun value(parameter: MultiframeNumericParameter): Float = when (parameter) {
         MultiframeNumericParameter.MaxFrames -> maxFrames.toFloat()
     }
@@ -545,7 +553,12 @@ data class MultiframeTuning(
                     if (spec.accepts(candidate)) candidate else defaults.value(spec.parameter)
                 )
         }
+        if (clean.zoom !in ZOOM_LEVELS) clean = clean.copy(zoom = defaults.zoom)
         return clean
+    }
+
+    companion object {
+        val ZOOM_LEVELS = listOf(1f, 1.2f, 1.5f, 2f)
     }
 
     /**

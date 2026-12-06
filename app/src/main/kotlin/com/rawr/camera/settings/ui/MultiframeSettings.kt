@@ -44,10 +44,23 @@ internal fun MultiframeSettings(state: SettingsUiState, dispatch: SettingsDispat
             }
         }
         SettingsGroup(
+            title = "Crop zoom",
+            description = "Center-crops the merged frame to this field of view. Real sensor pixels, no interpolation: " +
+                "the output keeps 1/zoom² of the pixels (2× ≈ a quarter). Applied to the merged DNG and JPEG."
+        ) {
+            MultiframeTuning.ZOOM_LEVELS.forEachIndexed { index, level ->
+                if (index > 0) SettingDivider()
+                SettingsSelectionRow(
+                    title = if (level <= 1f) "1.0× (full sensor)" else "%.1f×".format(level),
+                    selected = tuning.zoom == level,
+                    enabled = enabled
+                ) { dispatch.invoke(SetMultiframeZoom(level)) }
+            }
+        }
+        SettingsGroup(
             title = "Output",
             description = "Double-tap any parameter label to restore its default."
-        ) {
-            // Needs the burst noise fit, which both merges run; JPEG only: the merged DNG is written before rendering.
+        ) {    // Needs the burst noise fit, which both merges run; JPEG only: the merged DNG is written before rendering.
             SettingsSwitchRow(
                 title = "Chroma Denoise",
                 checked = state.values.multiframeChromaDenoise,

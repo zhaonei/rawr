@@ -622,7 +622,7 @@ class RawPreviewCoordinator(application: Application) : AutoCloseable {
             // Tuning contract + chroma-denoise flag (JNI index 22) + merge values (23-28) + Rexture detail restoration (29).
             multiframeTuning.sanitized().let { tuning ->
                 tuning.nativeValues() + (if (multiframeChromaDenoise) 1f else 0f) + tuning.nativeMergeValues() +
-                    (if (multiframeDetailRestore) 1f else 0f)
+                    (if (multiframeDetailRestore) 1f else 0f) + tuning.zoom
             },
             multiframeBaseFrameMode.nativeId,
             distortionCorrectionEnabled,
