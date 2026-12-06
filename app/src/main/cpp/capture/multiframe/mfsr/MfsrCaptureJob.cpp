@@ -109,17 +109,21 @@ void applyZoomCrop(rawrcam::metadata::FrameMetadataSnapshot& meta, std::uint32_t
     const std::uint32_t targetH = even(std::max<std::uint32_t>(2u, static_cast<std::uint32_t>(std::lround(keptH / zoom))));
     const std::uint32_t extraW = even(keptW - targetW), extraH = even(keptH - targetH);
     if (!extraW && !extraH) return;
+    // Each side must stay an even pixel count: an odd offset swaps the Bayer
+    // phase and a colour DNG (JPEG is cropped after demosaic, so it escapes).
+    const std::uint32_t leftExtra = (extraW / 2) & ~1u;
+    const std::uint32_t topExtra = (extraH / 2) & ~1u;
     LOGI("MFZOOM copying context");
     auto cropped = std::make_shared<rawrcam::metadata::CameraContextMetadata>(*context);
     LOGI("MFZOOM copied");
-    cropped->cropLeft = l + extraW / 2;
-    cropped->cropRight = r + extraW / 2;
-    cropped->cropTop = t + extraH / 2;
-    cropped->cropBottom = b + extraH / 2;
+    cropped->cropLeft = l + leftExtra;
+    cropped->cropRight = r + (extraW - leftExtra);
+    cropped->cropTop = t + topExtra;
+    cropped->cropBottom = b + (extraH - topExtra);
     meta.cameraContext = std::move(cropped);
     LOGI("MULTIFRAME_ZOOM raw=%ux%u zoom=%.2f kept=%ux%u left=%u top=%u right=%u bottom=%u",
-         rawWidth, rawHeight, zoom, targetW, targetH, l + extraW / 2, t + extraH / 2,
-         r + extraW / 2, b + extraH / 2);
+         rawWidth, rawHeight, zoom, targetW, targetH, l + leftExtra, t + topExtra,
+         r + (extraW - leftExtra), b + (extraH - topExtra));
 }
 
 }  // namespace
